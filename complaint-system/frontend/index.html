@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit a Complaint — SupportDesk AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── CSS Variables ─────────────────────────────────────────────── */
+    :root {
+      --ink: #0d0f14;
+      --paper: #f5f2ed;
+      --cream: #ede9e2;
+      --slate: #4a4f5e;
+      --muted: #9097a8;
+      --accent: #c84b31;
+      --accent-light: #f0e8e5;
+      --accent-dark: #a03a24;
+      --success: #2d7a4f;
+      --success-light: #e5f4ec;
+      --border: #d9d4cc;
+      --shadow: 0 2px 24px rgba(13,15,20,0.08);
+      --shadow-lg: 0 8px 48px rgba(13,15,20,0.14);
+      --radius: 12px;
+    }
+
+    /* ── Reset & Base ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Background texture ────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(200,75,49,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 90%, rgba(45,122,79,0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Nav ───────────────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245,242,237,0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-logo {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-logo svg { width: 18px; height: 18px; fill: white; }
+
+    .nav-wordmark {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .nav-wordmark span { color: var(--accent); }
+
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--slate);
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    /* ── Hero section ──────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      padding: 80px 40px 48px;
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      color: var(--ink);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--slate);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    /* ── Form card ─────────────────────────────────────────────────── */
+    .form-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 620px;
+      margin: 0 auto 80px;
+      padding: 0 24px;
+      animation: fadeUp 0.6s ease 0.15s both;
+    }
+
+    .form-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    label .optional {
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+      resize: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(200,75,49,0.1);
+    }
+
+    textarea {
+      min-height: 160px;
+      line-height: 1.6;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-card { padding: 28px 24px; }
+      nav { padding: 0 20px; }
+      .hero { padding: 60px 24px 40px; }
+    }
+
+    /* ── Submit button ─────────────────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      padding: 15px 24px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.2s, transform 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-submit .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-text { opacity: 0.7; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Success / Error messages ──────────────────────────────────── */
+    .alert {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      margin-top: 20px;
+      font-size: 0.9rem;
+      display: none;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .alert.success {
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid rgba(45,122,79,0.2);
+      display: block;
+    }
+
+    .alert.error {
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      border: 1px solid rgba(200,75,49,0.2);
+      display: block;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* ── AI indicator strip ────────────────────────────────────────── */
+    .ai-strip {
+      background: linear-gradient(135deg, #0d0f14 0%, #1e2130 100%);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .ai-orb {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #c84b31, #7c2d1e);
+      flex-shrink: 0;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200,75,49,0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(200,75,49,0); }
+    }
+
+    .ai-text-wrap { flex: 1; }
+
+    .ai-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .ai-desc {
+      font-size: 0.82rem;
+      color: rgba(245,242,237,0.7);
+      line-height: 1.4;
+    }
+
+    /* ── Footer ────────────────────────────────────────────────────── */
+    footer {
+      margin-top: auto;
+      text-align: center;
+      padding: 28px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="/" class="nav-brand">
+      <div class="nav-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </div>
+      <span class="nav-wordmark">Support<span>Desk</span> AI</span>
+    </a>
+    <a href="/dashboard" class="nav-link">Agent Dashboard →</a>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">AI-Powered Support</div>
+    <h1>We hear you.<br /><em>Every complaint matters.</em></h1>
+    <p class="hero-sub">
+      Describe your issue below and our AI will instantly categorize,
+      prioritize, and route it to the right team — usually within minutes.
+    </p>
+  </section>
+
+  <!-- Form -->
+  <div class="form-wrapper">
+    <div class="form-card">
+
+      <!-- AI strip -->
+      <div class="ai-strip">
+        <div class="ai-orb"></div>
+        <div class="ai-text-wrap">
+          <div class="ai-label">Powered by AI</div>
+          <div class="ai-desc">Your complaint is automatically analyzed for category, priority &amp; severity in real time.</div>
+        </div>
+      </div>
+
+      <form id="complaintForm">
+        <!-- Name + Product row -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="customerName">Your Name <span class="optional">(optional)</span></label>
+            <input type="text" id="customerName" name="customerName" placeholder="Jane Smith" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="product">Product / Order <span class="optional">(optional)</span></label>
+            <input type="text" id="product" name="product" placeholder="e.g. Order #1234" />
+          </div>
+        </div>
+
+        <!-- Complaint description -->
+        <div class="form-group">
+          <label for="complaintText">Describe your complaint <span class="optional">*required</span></label>
+          <textarea
+            id="complaintText"
+            name="complaintText"
+            placeholder="Please describe your issue in as much detail as possible — what happened, when, and how it has affected you..."
+            maxlength="2000"
+            required
+          ></textarea>
+          <div class="char-count"><span id="charCount">0</span> / 2000</div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <div class="spinner"></div>
+          <span class="btn-text">Submit Complaint</span>
+        </button>
+
+        <!-- Feedback messages -->
+        <div class="alert" id="alertBox"></div>
+      </form>
+
+    </div>
+  </div>
+
+  <footer>© 2024 SupportDesk AI — AI-Powered Post-Sales Complaint Management</footer>
+
+  <script>
+    // ── Character counter ──────────────────────────────────────────────────
+    const textarea = document.getElementById('complaintText');
+    const charCount = document.getElementById('charCount');
+
+    textarea.addEventListener('input', () => {
+      charCount.textContent = textarea.value.length;
+    });
+
+    // ── Form submission ────────────────────────────────────────────────────
+    const form = document.getElementById('complaintForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const alertBox = document.getElementById('alertBox');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.className = 'alert';
+      alertBox.innerHTML = '';
+
+      const complaintText = textarea.value.trim();
+      if (!complaintText) {
+        showAlert('error', 'Required field missing', 'Please describe your complaint before submitting.');
+        return;
+      }
+
+      // Loading state
+      submitBtn.disabled = true;
+      submitBtn.classList.add('loading');
+      submitBtn.querySelector('.btn-text').textContent = 'Analyzing with AI…';
+
+      const payload = {
+        complaintText,
+        customerName: document.getElementById('customerName').value.trim() || 'Anonymous',
+        product: document.getElementById('product').value.trim() || 'Not specified',
+      };
+
+      try {
+        const res = await fetch('/api/cases', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          showAlert(
+            'success',
+            '✓ Complaint received',
+            `Your case has been created and classified as <strong>${data.case.category}</strong> · 
+             Priority: <strong>${data.case.priority}</strong> · 
+             Severity: <strong>${data.case.severity}</strong>.<br/>
+             Our team will respond soon. Case ID: <code>${data.case._id}</code>`
+          );
+          form.reset();
+          charCount.textContent = '0';
+        } else {
+          showAlert('error', 'Submission failed', data.message || 'Please try again.');
+        }
+      } catch (err) {
+        showAlert('error', 'Network error', 'Could not connect to the server. Please try again later.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+        submitBtn.querySelector('.btn-text').textContent = 'Submit Complaint';
+      }
+    });
+
+    function showAlert(type, title, message) {
+      alertBox.className = `alert ${type}`;
+      alertBox.innerHTML = `<div class="alert-title">${title}</div><div>${message}</div>`;
+      alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+
+</body>
+</html>

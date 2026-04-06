@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Dashboard — SupportDesk AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ── CSS Variables ─────────────────────────────────────────────── */
+    :root {
+      --bg: #0b0d12;
+      --surface: #13161e;
+      --surface-2: #1a1e28;
+      --surface-3: #222636;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-hover: rgba(255, 255, 255, 0.14);
+      --text: #e8eaf2;
+      --text-muted: #6b7280;
+      --text-dim: #9ca3af;
+
+      /* Accent palette */
+      --red: #e84040;
+      --red-dim: rgba(232, 64, 64, 0.15);
+      --orange: #f5852a;
+      --orange-dim: rgba(245, 133, 42, 0.15);
+      --amber: #f5c842;
+      --amber-dim: rgba(245, 200, 66, 0.15);
+      --green: #34d399;
+      --green-dim: rgba(52, 211, 153, 0.12);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.12);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.12);
+      --teal: #2dd4bf;
+      --teal-dim: rgba(45, 212, 191, 0.12);
+
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    /* ── Reset ─────────────────────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar layout ────────────────────────────────────────────── */
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ───────────────────────────────────────────────────── */
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #e84040, #a82020);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+
+    .brand-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-name span {
+      color: var(--red);
+    }
+
+    /* ── Stats panel in sidebar ────────────────────────────────────── */
+    .stats-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stats-heading {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .stat-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .stat-value.red {
+      color: var(--red);
+    }
+
+    .stat-value.orange {
+      color: var(--orange);
+    }
+
+    .stat-value.green {
+      color: var(--green);
+    }
+
+    .stat-value.blue {
+      color: var(--blue);
+    }
+
+    /* ── Filter nav ────────────────────────────────────────────────── */
+    .filter-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-dim);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--surface-3);
+      border-color: var(--border-hover);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .filter-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .filter-count {
+      margin-left: auto;
+      font-size: 0.72rem;
+      background: var(--surface-3);
+      padding: 2px 7px;
+      border-radius: 100px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+    }
+
+    .new-case-btn {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      background: var(--red);
+      color: white;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: opacity 0.2s;
+    }
+
+    .new-case-btn:hover {
+      opacity: 0.85;
+    }
+
+    /* ── Main content ──────────────────────────────────────────────── */
+    main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Top bar ───────────────────────────────────────────────────── */
+    .topbar {
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+
+    .topbar-left p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 0 0 260px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px 10px 38px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #searchInput:focus {
+      border-color: var(--red);
+    }
+
+    #searchInput::placeholder {
+      color: var(--text-muted);
+    }
+
+    .refresh-btn {
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-dim);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .refresh-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── Cases grid ────────────────────────────────────────────────── */
+    .cases-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+    }
+
+    /* Loading / empty states */
+    .state-msg {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+    }
+
+    .state-msg .icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .state-msg h3 {
+      font-size: 1.1rem;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .state-msg p {
+      font-size: 0.875rem;
+    }
+
+    /* Grid of case cards */
+    #casesGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── Case card ─────────────────────────────────────────────────── */
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+      animation: cardIn 0.4s ease both;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .case-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .case-card.critical {
+      border-color: rgba(232, 64, 64, 0.35);
+    }
+
+    /* Card top stripe for critical */
+    .case-card.critical::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red), transparent);
+    }
+
+    .card-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 100px;
+    }
+
+    .badge-category {
+      background: var(--blue-dim);
+      color: var(--blue);
+    }
+
+    .badge-delivery {
+      background: var(--teal-dim);
+      color: var(--teal);
+    }
+
+    .badge-refund {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .badge-service {
+      background: var(--purple-dim);
+      color: var(--purple);
+    }
+
+    .badge-product {
+      background: var(--orange-dim);
+      color: var(--orange);
+    }
+
+    .badge-priority-low {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .badge-priority-medium {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .badge-priority-high {
+      background: var(--red-dim);
+      color: var(--red);
+    }
+
+    .badge-severity-normal {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .badge-severity-critical {
+      background: var(--red-dim);
+      color: var(--red);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    .badge-source {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .card-timestamp {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Customer info row */
+    .customer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .customer-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .customer-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .customer-product {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Section blocks */
+    .card-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-text {
+      font-size: 0.875rem;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+
+    .complaint-preview {
+      font-size: 0.875rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* AI reply block */
+    .reply-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .reply-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reply-label::before {
+      content: '✦';
+      font-size: 0.6rem;
+    }
+
+    .reply-text {
+      font-size: 0.825rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* Solution pill */
+    .solution-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-dim);
+      padding: 5px 12px;
+      border-radius: 100px;
+    }
+
+    .solution-pill::before {
+      content: '→';
+    }
+
+    /* ── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 16px;
+        gap: 16px;
+      }
+
+      .brand {
+        flex: 0 0 100%;
+      }
+
+      .stats-panel {
+        flex-direction: row;
+        flex-wrap: wrap;
+        flex: 1;
+      }
+
+      .stat-item {
+        flex: 1;
+        min-width: 100px;
+      }
+
+      .filter-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        flex: 1;
+      }
+
+      .sidebar-footer {
+        flex: 0 0 100%;
+      }
+
+      .cases-container {
+        padding: 20px;
+      }
+
+      #casesGrid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+    <aside>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+          </svg>
+        </div>
+        <span class="brand-name">Support<span>Desk</span> AI</span>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-panel">
+        <div class="stats-heading">Live Statistics</div>
+        <div class="stat-item">
+          <span class="stat-label">Total Cases</span>
+          <span class="stat-value blue" id="statTotal">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Critical</span>
+          <span class="stat-value red" id="statCritical">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">High Priority</span>
+          <span class="stat-value orange" id="statHigh">—</span>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-nav">
+        <div class="stats-heading">Filter by Severity</div>
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">
+          <span class="filter-dot" style="background:#6b7280"></span>
+          All Cases
+          <span class="filter-count" id="countAll">0</span>
+        </button>
+        <button class="filter-btn" data-filter="critical" onclick="setFilter('critical', this)">
+          <span class="filter-dot" style="background:var(--red)"></span>
+          Critical
+          <span class="filter-count" id="countCritical">0</span>
+        </button>
+        <button class="filter-btn" data-filter="normal" onclick="setFilter('normal', this)">
+          <span class="filter-dot" style="background:var(--green)"></span>
+          Normal
+          <span class="filter-count" id="countNormal">0</span>
+        </button>
+
+        <div class="stats-heading" style="margin-top:8px">Filter by Source</div>
+        <button class="filter-btn" data-filter="form" onclick="setFilter('form', this)">
+          <span class="filter-dot" style="background:var(--blue)"></span>
+          Form Submissions
+          <span class="filter-count" id="countForm">0</span>
+        </button>
+        <button class="filter-btn" data-filter="email" onclick="setFilter('email', this)">
+          <span class="filter-dot" style="background:var(--purple)"></span>
+          Email Complaints
+          <span class="filter-count" id="countEmail">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="/" class="new-case-btn">+ New Complaint Form</a>
+      </div>
+    </aside>
+
+    <!-- ── Main ──────────────────────────────────────────────────────────── -->
+    <main>
+
+      <!-- Top bar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <h2>Agent Dashboard</h2>
+          <p id="lastRefreshed">Loading cases…</p>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+          </span>
+          <input type="text" id="searchInput" placeholder="Search complaints…" oninput="onSearch()" />
+        </div>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadCases()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+            <path d="M8 16H3v5" />
+          </svg>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Cases container -->
+      <div class="cases-container">
+        <div id="loadingState" class="state-msg">
+          <div class="icon">⏳</div>
+          <h3>Loading cases…</h3>
+          <p>Fetching data from the server.</p>
+        </div>
+        <div id="emptyState" class="state-msg" style="display:none">
+          <div class="icon">📭</div>
+          <h3>No cases found</h3>
+          <p>Try a different filter or wait for new submissions.</p>
+        </div>
+        <div id="casesGrid" style="display:none"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // ── State ──────────────────────────────────────────────────────────────
+    let allCases = [];
+    let activeFilter = 'all';
+    let searchQuery = '';
+
+    // ── Load cases from API ────────────────────────────────────────────────
+    async function loadCases() {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spinning');
+
+      try {
+        const [casesRes, statsRes] = await Promise.all([
+          fetch('/api/cases'),
+          fetch('/api/cases/stats'),
+        ]);
+
+        const casesData = await casesRes.json();
+        const statsData = await statsRes.json();
+
+        if (casesData.success) {
+          allCases = casesData.cases;
+          updateStats(statsData.stats);
+          updateCounts();
+          renderCases();
+          document.getElementById('lastRefreshed').textContent =
+            `Last updated: ${new Date().toLocaleTimeString()} · ${allCases.length} total cases`;
+        }
+      } catch (err) {
+        console.error('Failed to load cases:', err);
+        document.getElementById('lastRefreshed').textContent = 'Failed to load. Retrying…';
+      } finally {
+        btn.classList.remove('spinning');
+      }
+    }
+
+    // ── Update sidebar stats ───────────────────────────────────────────────
+    function updateStats(stats) {
+      if (!stats) return;
+      document.getElementById('statTotal').textContent = stats.total ?? 0;
+      document.getElementById('statCritical').textContent = stats.critical ?? 0;
+      document.getElementById('statHigh').textContent = stats.high ?? 0;
+    }
+
+    // ── Update filter counts ───────────────────────────────────────────────
+    function updateCounts() {
+      document.getElementById('countAll').textContent = allCases.length;
+      document.getElementById('countCritical').textContent = allCases.filter(c => c.severity === 'Critical').length;
+      document.getElementById('countNormal').textContent = allCases.filter(c => c.severity === 'Normal').length;
+      document.getElementById('countForm').textContent = allCases.filter(c => c.source === 'form').length;
+      document.getElementById('countEmail').textContent = allCases.filter(c => c.source === 'email').length;
+    }
+
+    // ── Filter logic ───────────────────────────────────────────────────────
+    function setFilter(filter, btn) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCases();
+    }
+
+    function onSearch() {
+      searchQuery = document.getElementById('searchInput').value.toLowerCase();
+      renderCases();
+    }
+
+    function getFilteredCases() {
+      let cases = [...allCases];
+
+      // Apply sidebar filter
+      if (activeFilter === 'critical') cases = cases.filter(c => c.severity === 'Critical');
+      else if (activeFilter === 'normal') cases = cases.filter(c => c.severity === 'Normal');
+      else if (activeFilter === 'form') cases = cases.filter(c => c.source === 'form');
+      else if (activeFilter === 'email') cases = cases.filter(c => c.source === 'email');
+
+      // Apply search
+      if (searchQuery) {
+        cases = cases.filter(c =>
+          (c.complaintText || '').toLowerCase().includes(searchQuery) ||
+          (c.customerName || '').toLowerCase().includes(searchQuery) ||
+          (c.product || '').toLowerCase().includes(searchQuery) ||
+          (c.summary || '').toLowerCase().includes(searchQuery) ||
+          (c.category || '').toLowerCase().includes(searchQuery)
+        );
+      }
+
+      return cases;
+    }
+
+    // ── Render cases grid ──────────────────────────────────────────────────
+    function renderCases() {
+      const grid = document.getElementById('casesGrid');
+      const loading = document.getElementById('loadingState');
+      const empty = document.getElementById('emptyState');
+
+      const cases = getFilteredCases();
+
+      loading.style.display = 'none';
+
+      if (cases.length === 0) {
+        grid.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      grid.style.display = 'grid';
+      grid.innerHTML = cases.map((c, i) => renderCard(c, i)).join('');
+    }
+
+    // ── Render a single case card ──────────────────────────────────────────
+    function renderCard(c, i) {
+      const isCritical = c.severity === 'Critical';
+      const initials = (c.customerName || 'A')
+        .split(' ')
+        .map(w => w[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+
+      const categoryBadgeClass = {
+        'Delivery': 'badge-delivery',
+        'Product Issue': 'badge-product',
+        'Refund': 'badge-refund',
+        'Service': 'badge-service',
+      }[c.category] || 'badge-category';
+
+      const priorityBadgeClass = {
+        'Low': 'badge-priority-low',
+        'Medium': 'badge-priority-medium',
+        'High': 'badge-priority-high',
+      }[c.priority] || 'badge-priority-low';
+
+      const createdAt = new Date(c.createdAt);
+      const timeStr = createdAt.toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const animDelay = Math.min(i * 0.05, 0.4);
+
+      return `
+      <div class="case-card ${isCritical ? 'critical' : ''}" style="animation-delay:${animDelay}s">
+        <div class="card-header">
+          <div class="card-badges">
+            <span class="badge ${categoryBadgeClass}">${escHtml(c.category)}</span>
+            <span class="badge ${priorityBadgeClass}">${escHtml(c.priority)} Priority</span>
+            <span class="badge badge-severity-${(c.severity || '').toLowerCase()}">${isCritical ? '⚠ ' : ''}${escHtml(c.severity)}</span>
+            <span class="badge badge-source">${c.source === 'email' ? '✉ Email' : '📝 Form'}</span>
+          </div>
+          <span class="card-timestamp">${timeStr}</span>
+        </div>
+
+        <div class="card-body">
+
+          <!-- Customer -->
+          <div class="customer-row">
+            <div class="customer-avatar">${escHtml(initials)}</div>
+            <div>
+              <div class="customer-name">${escHtml(c.customerName || 'Anonymous')}</div>
+              <div class="customer-product">${escHtml(c.product || 'Not specified')}</div>
+            </div>
+          </div>
+
+          <!-- Complaint preview -->
+          <div class="card-section">
+            <div class="section-label">Complaint</div>
+            <div class="complaint-preview">${escHtml(c.complaintText || '')}</div>
+          </div>
+
+          <!-- AI Summary -->
+          ${c.summary ? `
+          <div class="card-section">
+            <div class="section-label">AI Summary</div>
+            <div class="section-text">${escHtml(c.summary)}</div>
+          </div>` : ''}
+
+          <!-- AI Reply -->
+          ${c.reply ? `
+          <div class="reply-block">
+            <div class="reply-label">AI Draft Reply</div>
+            <div class="reply-text">${escHtml(c.reply)}</div>
+          </div>` : ''}
+
+          <!-- Solution -->
+          ${c.solution ? `
+          <div class="card-section">
+            <div class="section-label">Recommended Action</div>
+            <span class="solution-pill">${escHtml(c.solution)}</span>
+          </div>` : ''}
+
+        </div>
+      </div>
+    `;
+    }
+
+    // ── HTML escape helper ─────────────────────────────────────────────────
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Auto-refresh every 30 seconds ──────────────────────────────────────
+    loadCases();
+    setInterval(loadCases, 30000);
+  </script>
+
+</body>
+
+</html>
